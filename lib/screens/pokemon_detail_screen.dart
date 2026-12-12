@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../models/pokemon_detail.dart';
 import '../services/pokemon_service.dart';
+import 'package:provider/provider.dart';
+import '../providers/favorite_provider.dart';
 
 class PokemonDetailScreen extends StatefulWidget {
   final int pokemonId;
@@ -45,11 +47,51 @@ class _PokemonDetailScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
+      
       appBar: AppBar(
         backgroundColor: const Color(0xFFDC3545),
         foregroundColor: Colors.white,
         title: Text(widget.pokemonName.toUpperCase()),
+        actions: [
+          Consumer<FavoriteProvider>(
+            builder: (context, provider, child) {
+              final isSaved = provider.isFavorite(widget.pokemonId);
+
+              return IconButton(
+                icon: Icon(
+                  isSaved ? Icons.favorite : Icons.favorite_border,
+                  color: Colors.white,
+                ),
+                tooltip: isSaved ? 'Hapus favorit' : 'Tambah favorit',
+                onPressed: () async {
+                  final detail = await _detailFuture;
+
+                  if (!context.mounted) return;
+
+                  if (provider.isFavorite(widget.pokemonId)) {
+                    await provider.removeFavorite(widget.pokemonId);
+                  } else {
+                    await provider.addFavorite(detail);
+                  }
+
+                  if (!context.mounted) return;
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        provider.isFavorite(widget.pokemonId)
+                            ? 'Ditambahkan ke favorit'
+                            : 'Dihapus dari favorit',
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ],
       ),
+
       body: FutureBuilder<PokemonDetail>(
         future: _detailFuture,
         builder: (context, snapshot) {

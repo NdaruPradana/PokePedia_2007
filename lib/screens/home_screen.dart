@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../providers/pokemon_provider.dart';
 import '../models/pokemon.dart';
 import 'pokemon_detail_screen.dart';
+import 'favorites_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -38,9 +39,14 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              context.read<PokemonProvider>().fetchPokemons();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const FavoritesScreen(),
+                ),
+              );
             },
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.favorite),
           ),
         ],
       ),
