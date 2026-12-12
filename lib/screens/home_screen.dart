@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/pokemon_provider.dart';
 import '../models/pokemon.dart';
+import 'pokemon_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -129,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+
 class PokemonCard extends StatelessWidget {
   final Pokemon pokemon;
 
@@ -142,49 +144,65 @@ class PokemonCard extends StatelessWidget {
     return Card(
       color: Colors.white,
       elevation: 2,
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Hero(
-              tag: 'pokemon-${pokemon.id}',
-              child: Image.network(
-                pokemon.imageUrl,
-                fit: BoxFit.contain,
-                loadingBuilder: (context, child, progress) {
-                  if (progress == null) return child;
-
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                },
-                errorBuilder: (context, error, stackTrace) {
-                  return const Icon(
-                    Icons.image_not_supported,
-                    size: 50,
-                  );
-                },
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PokemonDetailScreen(
+                pokemonId: pokemon.id,
+                pokemonName: pokemon.name,
+                imageUrl: pokemon.imageUrl,
               ),
             ),
-          ),
-          Text(
-            '#${pokemon.id.toString().padLeft(3, '0')}',
-            style: const TextStyle(color: Colors.grey),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            pokemon.name.toUpperCase(),
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
+          );
+        },
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Hero(
+                tag: 'pokemon-${pokemon.id}',
+                child: Image.network(
+                  pokemon.imageUrl,
+                  fit: BoxFit.contain,
+                  loadingBuilder: (context, child, progress) {
+                    if (progress == null) return child;
+
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(
+                      Icons.image_not_supported,
+                      size: 50,
+                    );
+                  },
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-        ],
+            Text(
+              '#${pokemon.id.toString().padLeft(3, '0')}',
+              style: const TextStyle(color: Colors.grey),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              pokemon.name.toUpperCase(),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
       ),
     );
   }
 }
+
