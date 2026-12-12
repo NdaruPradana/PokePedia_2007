@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'providers/pokemon_provider.dart';
 import 'screens/home_screen.dart';
 import 'providers/favorite_provider.dart';
+import 'providers/settings_provider.dart';
 
 void main() {
   runApp(
@@ -17,6 +18,9 @@ void main() {
         ChangeNotifierProvider(
           create: (_) => FavoriteProvider()..loadFavorites(),
         ),
+        ChangeNotifierProvider(
+          create: (_) => SettingsProvider()..loadSettings(),
+        ),
       ],
       child: const MyApp(),
     ),
@@ -25,19 +29,40 @@ void main() {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
+  
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'PokéPedia 2007',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFDC3545),
-        ),
-      ),
-      home: const HomeScreen(),
+    return Consumer<SettingsProvider>(
+      builder: (context, settings, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'PokéPedia 2007',
+
+          theme: ThemeData(
+            useMaterial3: true,
+            brightness: Brightness.light,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFFDC3545),
+            ),
+          ),
+
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            brightness: Brightness.dark,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFFDC3545),
+              brightness: Brightness.dark,
+            ),
+          ),
+
+          themeMode: settings.isDarkMode
+              ? ThemeMode.dark
+              : ThemeMode.light,
+
+          home: const HomeScreen(),
+        );
+      },
     );
   }
+
 }
