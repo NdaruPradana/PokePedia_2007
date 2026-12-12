@@ -1,1 +1,0 @@
-# PokePedia_2007
