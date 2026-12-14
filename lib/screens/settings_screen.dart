@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
@@ -82,18 +81,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final settingsProvider = context.watch<SettingsProvider>();
     final user = FirebaseAuth.instance.currentUser;
 
-    final String displayName =
-        user?.displayName?.trim().isNotEmpty == true
-            ? user!.displayName!
-            : 'Pengguna PokéPedia';
+    final String displayName = user?.displayName?.trim().isNotEmpty == true
+        ? user!.displayName!
+        : 'Pengguna PokéPedia';
 
     final String email = user?.email ?? 'Email tidak tersedia';
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pengaturan'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Pengaturan'), centerTitle: true),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -105,8 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   CircleAvatar(
                     radius: 30,
-                    backgroundColor:
-                        Theme.of(context).colorScheme.primary,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
                     child: const Icon(
                       Icons.person,
                       size: 34,
@@ -128,17 +122,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         const SizedBox(height: 5),
                         Text(
                           email,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium,
+                          style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         const SizedBox(height: 5),
                         const Text(
                           'Akun Firebase',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.green,
-                          ),
+                          style: TextStyle(fontSize: 12, color: Colors.green),
                         ),
                       ],
                     ),
@@ -155,10 +144,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: EdgeInsets.symmetric(horizontal: 8),
             child: Text(
               'Tampilan',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
 
@@ -168,9 +154,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: SwitchListTile(
               secondary: const Icon(Icons.dark_mode_outlined),
               title: const Text('Dark Mode'),
-              subtitle: const Text(
-                'Mengaktifkan tampilan gelap aplikasi',
-              ),
+              subtitle: const Text('Mengaktifkan tampilan gelap aplikasi'),
               value: settingsProvider.isDarkMode,
               onChanged: (value) {
                 settingsProvider.setDarkMode(value);
@@ -185,10 +169,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: EdgeInsets.symmetric(horizontal: 8),
             child: Text(
               'Tentang Aplikasi',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
 
@@ -220,9 +201,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     )
                   : const Icon(Icons.logout),
-              label: Text(
-                _isLoggingOut ? 'Sedang Logout...' : 'Logout',
-              ),
+              label: Text(_isLoggingOut ? 'Sedang Logout...' : 'Logout'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,

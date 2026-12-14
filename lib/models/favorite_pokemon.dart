@@ -1,4 +1,3 @@
-
 class FavoritePokemon {
   final int id;
   final String name;
@@ -11,11 +10,7 @@ class FavoritePokemon {
   });
 
   Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'name': name,
-      'imageUrl': imageUrl,
-    };
+    return {'id': id, 'name': name, 'imageUrl': imageUrl};
   }
 
   factory FavoritePokemon.fromMap(Map<String, dynamic> map) {

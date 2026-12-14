@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../database/database_helper.dart';
@@ -12,8 +11,7 @@ class FavoriteProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
-  List<FavoritePokemon> get favorites =>
-      List.unmodifiable(_favorites);
+  List<FavoritePokemon> get favorites => List.unmodifiable(_favorites);
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -56,9 +54,7 @@ class FavoriteProvider extends ChangeNotifier {
       await _database.insertFavorite(favorite);
       _errorMessage = null;
     } catch (e) {
-      _favorites = _favorites
-          .where((item) => item.id != pokemon.id)
-          .toList();
+      _favorites = _favorites.where((item) => item.id != pokemon.id).toList();
 
       _errorMessage = 'Gagal menyimpan favorit: $e';
       notifyListeners();
@@ -68,16 +64,13 @@ class FavoriteProvider extends ChangeNotifier {
 
   // Menghapus favorit dengan pembaruan UI langsung.
   Future<void> removeFavorite(int id) async {
-    final index = _favorites.indexWhere(
-      (pokemon) => pokemon.id == id,
-    );
+    final index = _favorites.indexWhere((pokemon) => pokemon.id == id);
 
     if (index == -1) return;
 
     final removedPokemon = _favorites[index];
 
-    _favorites = [..._favorites]
-      ..removeAt(index);
+    _favorites = [..._favorites]..removeAt(index);
 
     notifyListeners();
 
@@ -85,8 +78,7 @@ class FavoriteProvider extends ChangeNotifier {
       await _database.deleteFavorite(id);
       _errorMessage = null;
     } catch (e) {
-      _favorites = [..._favorites]
-        ..insert(index, removedPokemon);
+      _favorites = [..._favorites]..insert(index, removedPokemon);
 
       _errorMessage = 'Gagal menghapus favorit: $e';
       notifyListeners();

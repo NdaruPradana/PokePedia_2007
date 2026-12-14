@@ -69,9 +69,7 @@ class FavoritesScreen extends StatelessWidget {
                   pokemon.name.toUpperCase(),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle: Text(
-                  '#${pokemon.id.toString().padLeft(3, '0')}',
-                ),
+                subtitle: Text('#${pokemon.id.toString().padLeft(3, '0')}'),
                 onTap: () {
                   Navigator.push(
                     context,
@@ -89,9 +87,9 @@ class FavoritesScreen extends StatelessWidget {
                   tooltip: 'Hapus dari favorit',
                   onPressed: () async {
                     try {
-                      await context
-                          .read<FavoriteProvider>()
-                          .removeFavorite(pokemon.id);
+                      await context.read<FavoriteProvider>().removeFavorite(
+                        pokemon.id,
+                      );
                     } catch (e) {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(

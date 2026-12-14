@@ -1,9 +1,10 @@
-
 import 'package:flutter/material.dart';
 
 import '../models/pokemon_detail.dart';
 import '../services/pokemon_service.dart';
+
 import 'package:provider/provider.dart';
+
 import '../providers/favorite_provider.dart';
 
 class PokemonDetailScreen extends StatefulWidget {
@@ -19,12 +20,10 @@ class PokemonDetailScreen extends StatefulWidget {
   });
 
   @override
-  State<PokemonDetailScreen> createState() =>
-      _PokemonDetailScreenState();
+  State<PokemonDetailScreen> createState() => _PokemonDetailScreenState();
 }
 
-class _PokemonDetailScreenState
-    extends State<PokemonDetailScreen> {
+class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
   final PokemonService _service = PokemonService();
 
   late Future<PokemonDetail> _detailFuture;
@@ -32,14 +31,12 @@ class _PokemonDetailScreenState
   @override
   void initState() {
     super.initState();
-    _detailFuture =
-        _service.fetchPokemonDetail(widget.pokemonId);
+    _detailFuture = _service.fetchPokemonDetail(widget.pokemonId);
   }
 
   void retry() {
     setState(() {
-      _detailFuture =
-          _service.fetchPokemonDetail(widget.pokemonId);
+      _detailFuture = _service.fetchPokemonDetail(widget.pokemonId);
     });
   }
 
@@ -47,13 +44,12 @@ class _PokemonDetailScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      
+
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         title: Text(widget.pokemonName.toUpperCase()),
         actions: [
-          
           Consumer<FavoriteProvider>(
             builder: (context, provider, child) {
               final isSaved = provider.isFavorite(widget.pokemonId);
@@ -102,18 +98,14 @@ class _PokemonDetailScreenState
               );
             },
           ),
-
         ],
       ),
 
       body: FutureBuilder<PokemonDetail>(
         future: _detailFuture,
         builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -121,11 +113,7 @@ class _PokemonDetailScreenState
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
-                    Icons.wifi_off,
-                    size: 55,
-                    color: Colors.grey,
-                  ),
+                  const Icon(Icons.wifi_off, size: 55, color: Colors.grey),
                   const SizedBox(height: 12),
                   const Text('Gagal memuat detail Pokémon'),
                   const SizedBox(height: 12),
@@ -139,9 +127,7 @@ class _PokemonDetailScreenState
           }
 
           if (!snapshot.hasData) {
-            return const Center(
-              child: Text('Data Pokémon tidak tersedia'),
-            );
+            return const Center(child: Text('Data Pokémon tidak tersedia'));
           }
 
           final pokemon = snapshot.data!;
@@ -161,10 +147,7 @@ class _PokemonDetailScreenState
                     height: 220,
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) {
-                      return const Icon(
-                        Icons.image_not_supported,
-                        size: 100,
-                      );
+                      return const Icon(Icons.image_not_supported, size: 100);
                     },
                   ),
                 ),
@@ -173,10 +156,7 @@ class _PokemonDetailScreenState
 
                 Text(
                   '#${pokemon.id.toString().padLeft(3, '0')}',
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 18,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 18),
                 ),
 
                 Text(
@@ -245,10 +225,7 @@ class _PokemonDetailScreenState
                 const SizedBox(height: 12),
 
                 ...pokemon.stats.entries.map((entry) {
-                  return statBar(
-                    entry.key,
-                    entry.value,
-                  );
+                  return statBar(entry.key, entry.value);
                 }),
               ],
             ),
@@ -271,10 +248,7 @@ class _PokemonDetailScreenState
             const SizedBox(height: 5),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -286,8 +260,7 @@ class _PokemonDetailScreenState
     final label = name
         .replaceAll('-', ' ')
         .split(' ')
-        .map((word) =>
-            word[0].toUpperCase() + word.substring(1))
+        .map((word) => word[0].toUpperCase() + word.substring(1))
         .join(' ');
 
     return Padding(
@@ -300,9 +273,7 @@ class _PokemonDetailScreenState
               Text(label),
               Text(
                 value.toString(),
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ],
           ),

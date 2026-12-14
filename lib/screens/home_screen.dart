@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -28,11 +27,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
       context.read<PokemonProvider>().fetchPokemons();
     });
   }
 
-  // Memuat halaman berikutnya ketika mendekati bagian bawah.
   void _onScroll() {
     if (!_scrollController.hasClients) return;
 
@@ -47,6 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+
     super.dispose();
   }
 
@@ -69,123 +69,13 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const SettingsScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
                 );
               },
             ),
         ],
       ),
-      body: _selectedIndex == 0
-          ? Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              onChanged: (value) {
-                context.read<PokemonProvider>().searchPokemon(value);
-              },
-              decoration: InputDecoration(
-                hintText: 'Cari Pokémon...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Theme.of(context).cardColor,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: Consumer<PokemonProvider>(
-              builder: (context, provider, child) {
-                if (provider.isLoading) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                }
-
-                if (provider.errorMessage != null) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.wifi_off,
-                          size: 55,
-                          color: Colors.grey,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text('Gagal memuat Pokémon'),
-                        const SizedBox(height: 12),
-                        ElevatedButton(
-                          onPressed: provider.fetchPokemons,
-                          child: const Text('Coba Lagi'),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                if (provider.pokemons.isEmpty) {
-                  return RefreshIndicator(
-                    onRefresh: provider.fetchPokemons,
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      children: [
-                        SizedBox(
-                          height: 250,
-                          child: Center(
-                            child: Text(
-                              'Pokémon tidak ditemukan',
-                              style: TextStyle(
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.color,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: provider.fetchPokemons,
-                  child: GridView.builder(
-                    controller: _scrollController,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(12),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 0.85,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                    ),
-                    itemCount: provider.pokemons.length +
-                        (_showPaginationFooter(provider) ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index >= provider.pokemons.length) {
-                        return _buildPaginationFooter(provider);
-                      }
-
-                      final pokemon = provider.pokemons[index];
-
-                      return PokemonCard(pokemon: pokemon);
-                    },
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      )
-          : const FavoritesScreen(),
+      body: _selectedIndex == 0 ? _buildHomeContent() : const FavoritesScreen(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -194,16 +84,157 @@ class _HomeScreenState extends State<HomeScreen> {
           });
         },
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
             icon: Icon(Icons.favorite),
             label: 'Favorite',
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildHomeContent() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: TextField(
+            onChanged: (value) {
+              context.read<PokemonProvider>().searchPokemon(value);
+            },
+            decoration: InputDecoration(
+              hintText: 'Cari Pokémon...',
+              prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: Theme.of(context).cardColor,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+        ),
+
+        // Dropdown filter tipe Pokémon.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Consumer<PokemonProvider>(
+            builder: (context, provider, child) {
+              return DropdownButtonFormField<String>(
+                value: provider.selectedType ?? 'all',
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'Filter berdasarkan tipe elemen',
+                  prefixIcon: const Icon(Icons.filter_list),
+                  filled: true,
+                  fillColor: Theme.of(context).cardColor,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                items: [
+                  const DropdownMenuItem(
+                    value: 'all',
+                    child: Text('Semua Tipe'),
+                  ),
+                  ...PokemonProvider.availableTypes.map((type) {
+                    return DropdownMenuItem(
+                      value: type,
+                      child: Text(type[0].toUpperCase() + type.substring(1)),
+                    );
+                  }),
+                ],
+                onChanged: (value) {
+                  provider.setType(value == 'all' ? null : value);
+                },
+              );
+            },
+          ),
+        ),
+
+        // Daftar Pokémon.
+        Expanded(
+          child: Consumer<PokemonProvider>(
+            builder: (context, provider, child) {
+              if (provider.isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (provider.errorMessage != null) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.wifi_off, size: 55, color: Colors.grey),
+                      const SizedBox(height: 12),
+                      const Text('Gagal memuat Pokémon'),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: provider.refreshPokemons,
+                        child: const Text('Coba Lagi'),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              if (provider.pokemons.isEmpty) {
+                return RefreshIndicator(
+                  onRefresh: provider.refreshPokemons,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(
+                        height: 250,
+                        child: Center(
+                          child: Text(
+                            'Pokémon tidak ditemukan',
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.color,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              return RefreshIndicator(
+                onRefresh: provider.refreshPokemons,
+                child: GridView.builder(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(12),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.85,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemCount:
+                      provider.pokemons.length +
+                      (_showPaginationFooter(provider) ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index >= provider.pokemons.length) {
+                      return _buildPaginationFooter(provider);
+                    }
+
+                    final pokemon = provider.pokemons[index];
+
+                    return PokemonCard(pokemon: pokemon);
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -225,9 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (provider.isLoadingMore) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     return const Center(
@@ -242,10 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
 class PokemonCard extends StatelessWidget {
   final Pokemon pokemon;
 
-  const PokemonCard({
-    super.key,
-    required this.pokemon,
-  });
+  const PokemonCard({super.key, required this.pokemon});
 
   @override
   Widget build(BuildContext context) {
@@ -253,9 +279,7 @@ class PokemonCard extends StatelessWidget {
       color: Theme.of(context).cardColor,
       elevation: 2,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         onTap: () {
           Navigator.push(
@@ -281,15 +305,10 @@ class PokemonCard extends StatelessWidget {
                   loadingBuilder: (context, child, progress) {
                     if (progress == null) return child;
 
-                    return const Center(
-                      child: CircularProgressIndicator(),
-                    );
+                    return const Center(child: CircularProgressIndicator());
                   },
                   errorBuilder: (context, error, stackTrace) {
-                    return const Icon(
-                      Icons.image_not_supported,
-                      size: 50,
-                    );
+                    return const Icon(Icons.image_not_supported, size: 50);
                   },
                 ),
               ),
@@ -301,10 +320,7 @@ class PokemonCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               pokemon.name.toUpperCase(),
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
             ),
             const SizedBox(height: 12),
           ],

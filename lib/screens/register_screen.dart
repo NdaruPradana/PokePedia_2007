@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -36,9 +35,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _passwordController.text,
       );
 
-      await credential.user?.updateDisplayName(
-        _nameController.text.trim(),
-      );
+      await credential.user?.updateDisplayName(_nameController.text.trim());
 
       await credential.user?.reload();
 
@@ -70,16 +67,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
           message = e.message ?? 'Pendaftaran gagal.';
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Terjadi kesalahan saat mendaftar.'),
-        ),
+        const SnackBar(content: Text('Terjadi kesalahan saat mendaftar.')),
       );
     } finally {
       if (mounted) {
@@ -100,9 +94,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Buat Akun'),
-      ),
+      appBar: AppBar(title: const Text('Buat Akun')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -121,10 +113,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const Text(
                     'Daftar PokéPedia 2007',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -166,9 +155,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         return 'Email wajib diisi.';
                       }
 
-                      if (!RegExp(
-                        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                      ).hasMatch(email)) {
+                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                          .hasMatch(email)) {
                         return 'Masukkan email yang valid.';
                       }
 
@@ -228,8 +216,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         onPressed: () {
                           setState(() {
-                            _obscureConfirmPassword =
-                                !_obscureConfirmPassword;
+                            _obscureConfirmPassword = !_obscureConfirmPassword;
                           });
                         },
                       ),
@@ -258,14 +245,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         foregroundColor: Colors.white,
                       ),
                       child: _isLoading
-                          ? const CircularProgressIndicator(
-                              color: Colors.white,
-                            )
+                          ? const CircularProgressIndicator(color: Colors.white)
                           : const Text(
                               'DAFTAR',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                     ),
                   ),
@@ -276,9 +259,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onPressed: () {
                       Navigator.pop(context);
                     },
-                    child: const Text(
-                      'Sudah punya akun? Login',
-                    ),
+                    child: const Text('Sudah punya akun? Login'),
                   ),
                 ],
               ),

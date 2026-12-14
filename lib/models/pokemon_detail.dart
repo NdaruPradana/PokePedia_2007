@@ -1,4 +1,3 @@
-
 class PokemonDetail {
   final int id;
   final String name;
@@ -20,15 +19,13 @@ class PokemonDetail {
 
   factory PokemonDetail.fromJson(Map<String, dynamic> json) {
     final sprites = json['sprites'];
-    final officialArtwork =
-        sprites['other']?['official-artwork'];
+    final officialArtwork = sprites['other']?['official-artwork'];
 
     return PokemonDetail(
       id: json['id'],
       name: json['name'],
-      imageUrl: officialArtwork?['front_default'] ??
-          sprites['front_default'] ??
-          '',
+      imageUrl:
+          officialArtwork?['front_default'] ?? sprites['front_default'] ?? '',
       height: json['height'],
       weight: json['weight'],
       types: (json['types'] as List)
@@ -36,8 +33,7 @@ class PokemonDetail {
           .toList(),
       stats: {
         for (final item in json['stats'])
-          item['stat']['name'] as String:
-              item['base_stat'] as int,
+          item['stat']['name'] as String: item['base_stat'] as int,
       },
     );
   }

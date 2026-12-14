@@ -1,4 +1,3 @@
-
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -50,24 +49,15 @@ class DatabaseHelper {
   Future<List<FavoritePokemon>> getFavorites() async {
     final db = await database;
 
-    final result = await db.query(
-      'favorites',
-      orderBy: 'id ASC',
-    );
+    final result = await db.query('favorites', orderBy: 'id ASC');
 
-    return result
-        .map((item) => FavoritePokemon.fromMap(item))
-        .toList();
+    return result.map((item) => FavoritePokemon.fromMap(item)).toList();
   }
 
   Future<void> deleteFavorite(int id) async {
     final db = await database;
 
-    await db.delete(
-      'favorites',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    await db.delete('favorites', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<bool> isFavorite(int id) async {
