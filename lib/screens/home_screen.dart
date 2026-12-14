@@ -6,6 +6,7 @@ import '../providers/pokemon_provider.dart';
 import '../models/pokemon.dart';
 import 'pokemon_detail_screen.dart';
 import 'settings_screen.dart';
+import 'favorites_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,6 +16,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
+
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -54,26 +57,28 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        title: const Text(
-          'PokéPedia',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          _selectedIndex == 0 ? 'PokéPedia' : 'Pokémon Favorit',
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.settings),
-            tooltip: 'Pengaturan',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const SettingsScreen(),
-                ),
-              );
-            },
-          ),
+          if (_selectedIndex == 0)
+            IconButton(
+              icon: const Icon(Icons.settings),
+              tooltip: 'Pengaturan',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const SettingsScreen(),
+                  ),
+                );
+              },
+            ),
         ],
       ),
-      body: Column(
+      body: _selectedIndex == 0
+          ? Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -177,6 +182,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               },
             ),
+          ),
+        ],
+      )
+          : const FavoritesScreen(),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.favorite),
+            label: 'Favorite',
           ),
         ],
       ),

@@ -46,11 +46,11 @@ class _PokemonDetailScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       
       appBar: AppBar(
-        backgroundColor: const Color(0xFFDC3545),
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         title: Text(widget.pokemonName.toUpperCase()),
         actions: [
           
@@ -181,9 +181,10 @@ class _PokemonDetailScreenState
 
                 Text(
                   pokemon.name.toUpperCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
 
@@ -229,13 +230,14 @@ class _PokemonDetailScreenState
 
                 const SizedBox(height: 24),
 
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Base Stats',
                     style: TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -258,7 +260,7 @@ class _PokemonDetailScreenState
 
   Widget infoCard(String title, String value, IconData icon) {
     return Card(
-      color: Colors.white,
+      color: Theme.of(context).cardColor,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
