@@ -10,9 +10,13 @@ class FavoriteProvider extends ChangeNotifier {
 
   List<FavoritePokemon> _favorites = [];
   bool _isLoading = false;
+  String? _errorMessage;
 
-  List<FavoritePokemon> get favorites => _favorites;
+  List<FavoritePokemon> get favorites =>
+      List.unmodifiable(_favorites);
+
   bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
 
   bool isFavorite(int id) {
     return _favorites.any((pokemon) => pokemon.id == id);
@@ -20,29 +24,73 @@ class FavoriteProvider extends ChangeNotifier {
 
   Future<void> loadFavorites() async {
     _isLoading = true;
+    _errorMessage = null;
     notifyListeners();
 
     try {
-      _favorites = await _database.getFavorites();
+      final data = await _database.getFavorites();
+      _favorites = data;
+    } catch (e) {
+      _errorMessage = 'Gagal memuat favorit: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
+  // Menambahkan favorit dengan pembaruan UI langsung.
   Future<void> addFavorite(PokemonDetail pokemon) async {
+    if (isFavorite(pokemon.id)) return;
+
     final favorite = FavoritePokemon(
       id: pokemon.id,
       name: pokemon.name,
       imageUrl: pokemon.imageUrl,
     );
 
-    await _database.insertFavorite(favorite);
-    await loadFavorites();
+    // Simpan kondisi sebelumnya untuk rollback.
+    _favorites = [..._favorites, favorite];
+    notifyListeners();
+
+    try {
+      await _database.insertFavorite(favorite);
+      _errorMessage = null;
+    } catch (e) {
+      _favorites = _favorites
+          .where((item) => item.id != pokemon.id)
+          .toList();
+
+      _errorMessage = 'Gagal menyimpan favorit: $e';
+      notifyListeners();
+      rethrow;
+    }
   }
 
+  // Menghapus favorit dengan pembaruan UI langsung.
   Future<void> removeFavorite(int id) async {
-    await _database.deleteFavorite(id);
-    await loadFavorites();
+    final index = _favorites.indexWhere(
+      (pokemon) => pokemon.id == id,
+    );
+
+    if (index == -1) return;
+
+    final removedPokemon = _favorites[index];
+
+    _favorites = [..._favorites]
+      ..removeAt(index);
+
+    notifyListeners();
+
+    try {
+      await _database.deleteFavorite(id);
+      _errorMessage = null;
+    } catch (e) {
+      _favorites = [..._favorites]
+        ..insert(index, removedPokemon);
+
+      _errorMessage = 'Gagal menghapus favorit: $e';
+      notifyListeners();
+      rethrow;
+    }
   }
 }

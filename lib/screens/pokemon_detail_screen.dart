@@ -53,6 +53,7 @@ class _PokemonDetailScreenState
         foregroundColor: Colors.white,
         title: Text(widget.pokemonName.toUpperCase()),
         actions: [
+          
           Consumer<FavoriteProvider>(
             builder: (context, provider, child) {
               final isSaved = provider.isFavorite(widget.pokemonId);
@@ -60,35 +61,48 @@ class _PokemonDetailScreenState
               return IconButton(
                 icon: Icon(
                   isSaved ? Icons.favorite : Icons.favorite_border,
-                  color: Colors.white,
+                  color: isSaved ? Colors.white : Colors.white,
                 ),
                 tooltip: isSaved ? 'Hapus favorit' : 'Tambah favorit',
                 onPressed: () async {
-                  final detail = await _detailFuture;
+                  try {
+                    if (provider.isFavorite(widget.pokemonId)) {
+                      await provider.removeFavorite(widget.pokemonId);
+                    } else {
+                      final detail = await _detailFuture;
 
-                  if (!context.mounted) return;
+                      if (!context.mounted) return;
 
-                  if (provider.isFavorite(widget.pokemonId)) {
-                    await provider.removeFavorite(widget.pokemonId);
-                  } else {
-                    await provider.addFavorite(detail);
-                  }
+                      await provider.addFavorite(detail);
+                    }
 
-                  if (!context.mounted) return;
+                    if (!context.mounted) return;
 
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        provider.isFavorite(widget.pokemonId)
-                            ? 'Ditambahkan ke favorit'
-                            : 'Dihapus dari favorit',
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          provider.isFavorite(widget.pokemonId)
+                              ? 'Berhasil ditambahkan ke favorit'
+                              : 'Berhasil dihapus dari favorit',
+                        ),
+                        duration: const Duration(seconds: 2),
                       ),
-                    ),
-                  );
+                    );
+                  } catch (e) {
+                    if (!context.mounted) return;
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Gagal memperbarui favorit: $e'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
                 },
               );
             },
           ),
+
         ],
       ),
 

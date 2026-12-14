@@ -86,17 +86,31 @@ class FavoritesScreen extends StatelessWidget {
                       ),
                     );
                   },
+                  
                   trailing: IconButton(
                     icon: const Icon(
                       Icons.delete_outline,
                       color: Colors.red,
                     ),
+                    tooltip: 'Hapus dari favorit',
                     onPressed: () async {
-                      await context
-                          .read<FavoriteProvider>()
-                          .removeFavorite(pokemon.id);
+                      try {
+                        await context
+                            .read<FavoriteProvider>()
+                            .removeFavorite(pokemon.id);
+                      } catch (e) {
+                        if (!context.mounted) return;
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Gagal menghapus favorit: $e'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
                     },
                   ),
+
                 ),
               );
             },
