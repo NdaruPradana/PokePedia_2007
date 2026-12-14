@@ -8,6 +8,7 @@ import 'pokemon_detail_screen.dart';
 import 'favorites_screen.dart';
 import 'settings_screen.dart';
 
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 

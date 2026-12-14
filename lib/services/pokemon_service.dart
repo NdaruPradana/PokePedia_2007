@@ -1,12 +1,18 @@
 
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
 import '../models/pokemon.dart';
 import '../models/pokemon_detail.dart';
 
 class PokemonService {
-  static const String baseUrl =
-      'https://pokeapi.co/api/v2/pokemon';
+  static const String baseUrl = 'https://pokeapi.co/api/v2/pokemon';
+
+  final http.Client _client;
+
+  PokemonService({http.Client? client})
+      : _client = client ?? http.Client();
 
   Future<List<Pokemon>> fetchPokemons({
     int limit = 20,
@@ -20,13 +26,12 @@ class PokemonService {
     );
 
     try {
-      final response = await http
+      final response = await _client
           .get(uri)
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data =
-            jsonDecode(response.body);
+        final Map<String, dynamic> data = jsonDecode(response.body);
 
         final List results = data['results'];
 
@@ -47,13 +52,12 @@ class PokemonService {
     final uri = Uri.parse('$baseUrl/$id');
 
     try {
-      final response = await http
+      final response = await _client
           .get(uri)
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data =
-            jsonDecode(response.body);
+        final Map<String, dynamic> data = jsonDecode(response.body);
 
         return PokemonDetail.fromJson(data);
       } else {
@@ -64,5 +68,9 @@ class PokemonService {
     } catch (e) {
       throw Exception('Terjadi kesalahan: $e');
     }
+  }
+
+  void dispose() {
+    _client.close();
   }
 }
