@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1051436387061",
+    "project_id": "pokepedia-2007",
+    "storage_bucket": "pokepedia-2007.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1051436387061:android:bd1c472ee820c1e92053bc",
+        "android_client_info": {
+          "package_name": "dev.appmob.ndaru.pokepedia_2007"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwjeb66Xe9QE1U0vci5Lm4fYoaaUDBdOs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
