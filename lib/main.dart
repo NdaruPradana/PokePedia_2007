@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/pokemon_provider.dart';
-import 'screens/home_screen.dart';
 import 'providers/favorite_provider.dart';
 import 'providers/settings_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'screens/auth_wrapper.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
@@ -64,7 +65,7 @@ class MyApp extends StatelessWidget {
               ? ThemeMode.dark
               : ThemeMode.light,
 
-          home: const HomeScreen(),
+          home: const AuthWrapper(),
         );
       },
     );
